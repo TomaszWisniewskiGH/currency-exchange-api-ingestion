@@ -1,0 +1,69 @@
+import requests
+import json
+próby = 1
+cont = False
+
+
+while próby <= 10:     #Pobieranie danych z API
+    try:
+        api_url = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json"
+        plik = requests.get(api_url)
+        do_interpretacji = plik.json()
+    except:
+        print(f'Błąd pobierania danych. Próba {próby}.')
+        cont = True
+        
+    if cont != True:
+        break
+    próby += 1
+if próby > 10:          #Jeśli nie uda się pobrać danych po 10 próbach, zakończ program
+    print('Nie udało się pobrać danych z API.')
+    exit()
+
+
+
+def funkcija(typ_waluty):
+    stan = False
+    while stan == False:   #Sprawdzanie czy podane waluty są poprawne  
+        typ_waluty = input("Podaj walutę startową (np. eur, pln, usd): ").lower()
+
+        
+        if typ_waluty in do_interpretacji['eur']:
+            stan = True
+            return typ_waluty
+        else:
+            print("Podano niepoprawną walutę. Spróbuj ponownie.\n -------------------------------")
+          
+
+waluta_startowa = funkcija('waluta_startowa')
+waluta_docelowa = funkcija('waluta_docelowa')
+#print(waluta_startowa, waluta_docelowa)
+#print(type(waluta_startowa), type(waluta_docelowa))
+
+
+stan = False
+while stan == False:
+    ile_pieniędzy = 0
+    stan = False
+    try:
+        ile_pieniędzy = float(input("Podaj ilość pieniędzy do przeliczenia: "))
+    except:
+        print("Podano nieprawidłowy format kwoty. Spróbuj ponownie.\n -------------------------------")
+    if type(ile_pieniędzy) == float:
+        stan = True
+    else:
+        continue
+
+
+
+
+
+
+
+
+pierwsza_operacja = do_interpretacji['eur'][waluta_startowa]
+druga_operacja = do_interpretacji['eur'][waluta_docelowa]
+wartość_w_eur = ile_pieniędzy / pierwsza_operacja
+wartość_docelowa = wartość_w_eur * druga_operacja
+
+print(f'{ile_pieniędzy} {waluta_startowa.upper()} wynosi {wartość_docelowa:.2f} {waluta_docelowa.upper()}')
